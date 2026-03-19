@@ -1,0 +1,121 @@
+﻿@model List<ExamApp.Models.TaskItem>
+
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center px-4 py-3 border-bottom">
+            <div>
+                <h4 class="mb-1">Task Overview</h4>
+                <small class="text-muted">Manage and review all tasks</small>
+            </div>
+            <span class="badge bg-dark rounded-pill px-3 py-2">
+                Total: @Model.Count
+            </span>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-5">
+                <h5 class="text-muted">No tasks found</h5>
+                <p class="text-secondary mb-0">Create a new task to get started.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Title</th>
+                            <th>Priority</th>
+                            <th>Deadline</th>
+                            <th>Completed</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var task in Model)
+                        {
+                            var priorityClass = task.Priority switch
+                            {
+                                ExamApp.Models.PriorityLevel.Low => "bg-success-subtle text-success",
+                                ExamApp.Models.PriorityLevel.Medium => "bg-warning-subtle text-dark",
+                                ExamApp.Models.PriorityLevel.High => "bg-danger-subtle text-danger",
+                                _ => "bg-secondary-subtle text-dark"
+                            };
+
+                            var statusClass = task.Status.ToString() switch
+                            {
+                                "Done" => "bg-success",
+                                "Overdue" => "bg-danger",
+                                "Urgent" => "bg-warning text-dark",
+                                _ => "bg-primary"
+                            };
+
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-semibold">@task.Title</div>
+                                    <div class="small text-muted">
+                                        @(string.IsNullOrWhiteSpace(task.Description)
+                                            ? "No description"
+                                            : task.Description.Length > 50
+                                                ? task.Description.Substring(0, 50) + "..."
+                                                : task.Description)
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2 @priorityClass">
+                                        @task.Priority
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (task.Deadline.HasValue)
+                                    {
+                                        <div>@task.Deadline.Value.ToString("dd MMM yyyy")</div>
+                                        <small class="text-muted">@task.Deadline.Value.ToString("HH:mm")</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No deadline</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (task.IsCompleted)
+                                    {
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                            Completed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                                            Pending
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2 @statusClass">
+                                        @task.Status
+                                    </span>
+                                </td>
+
+                                <td class="text-end pe-4">
+                                    <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-outline-info me-1 rounded-pill px-3">
+                                        Details
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-outline-warning rounded-pill px-3">
+                                        Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

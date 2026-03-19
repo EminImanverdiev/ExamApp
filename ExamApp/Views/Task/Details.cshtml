@@ -1,0 +1,99 @@
+﻿@model ExamApp.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Task Details";
+
+    var priorityClass = Model.Priority switch
+    {
+        ExamApp.Models.PriorityLevel.Low => "bg-success-subtle text-success",
+        ExamApp.Models.PriorityLevel.Medium => "bg-warning-subtle text-dark",
+        ExamApp.Models.PriorityLevel.High => "bg-danger-subtle text-danger",
+        _ => "bg-secondary-subtle text-dark"
+    };
+
+    var statusClass = Model.Status.ToString() switch
+    {
+        "Done" => "bg-success",
+        "Overdue" => "bg-danger",
+        "Urgent" => "bg-warning text-dark",
+        _ => "bg-primary"
+    };
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h2 class="mb-1">Task Details</h2>
+                        <p class="text-muted mb-0">Detailed information about the selected task</p>
+                    </div>
+                    <span class="badge rounded-pill px-3 py-2 @statusClass">
+                        @Model.Status
+                    </span>
+                </div>
+
+                <div class="mb-4">
+                    <h3 class="fw-bold mb-2">@Model.Title</h3>
+                    <p class="text-muted mb-0">
+                        @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)
+                    </p>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-4 bg-light">
+                            <div class="small text-muted mb-1">Priority</div>
+                            <span class="badge rounded-pill px-3 py-2 @priorityClass">
+                                @Model.Priority
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-4 bg-light">
+                            <div class="small text-muted mb-1">Completion</div>
+                            @if (Model.IsCompleted)
+                            {
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                    Completed
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2">
+                                    Pending
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 border rounded-4 bg-light">
+                            <div class="small text-muted mb-1">Deadline</div>
+                            @if (Model.Deadline.HasValue)
+                            {
+                                <div class="fw-semibold">@Model.Deadline.Value.ToString("dd MMM yyyy")</div>
+                                <div class="text-muted">@Model.Deadline.Value.ToString("HH:mm")</div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No deadline specified</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning rounded-pill px-4">
+                        Edit Task
+                    </a>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                        Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
